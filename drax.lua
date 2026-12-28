@@ -7832,11 +7832,16 @@ function setGucciEnabled(v)
 
     -- ============ ULTRA LAG (пресет + предохранитель) ============
     -- НЕ новый механизм: одна кнопка выставляет уже существующие настройки
-    -- в их же максимум (Line-Lags strength 11 + Crazy Lags speed 0.00) и
-    -- включает оба блока. Выключение возвращает то, что было до нажатия.
+    -- в ультра-режим, ПРОЧИСТНО СИЛЬНЕЕ чем Line-Lags + Crazy Lags вместе:
+    -- Line-Lags strength поднимается за пределы бегунка (11) до OVERDRIVE
+    -- strength = 20 → координата -2^(20+20) = -2^40, что в 512 раз дальше
+    -- от точки, чем максимум Line-Lags (strength 11 → -2^31). Crazy Lags
+    -- идёт на своих максимумах (speed 0.00 — выстрел каждый heartbeat).
+    -- Поэтому Ultra = Line(20) + Crazy(0) > Line(11) + Crazy(0) вместе.
+    -- Выключение возвращает то, что было до нажатия.
     -- Плюс предохранитель: если мой собственный FPS проваливается ниже
     -- 12 на 4 секунды, пресет сам выключается и пишет тост — чтобы не
-    -- вылетал я сам.
+    -- вылетел я сам.
     lagUI.uOn = false
     lagUI.uPrev = { strength = lineLagStrength, speed = crazyLagSpeed, lag = lineLagOn, crazy = crazyLagOn }
     lagUI.uBox = makeGroupBox(pageGrabs, 371, 152, "Ultra Lag", "zap")
@@ -7859,7 +7864,7 @@ function setGucciEnabled(v)
     lagUI.uHint.TextYAlignment = Enum.TextYAlignment.Top
     lagUI.uHint.TextColor3 = Color3.fromRGB(190, 90, 90)
     lagUI.uHint.AutoLocalize = false
-    lagUI.uHint.Text = "Preset: Strength 11 + Crazy Speed 0.00, both ON. Fuse: auto-off at FPS < 15 for 3s or ping > 1500 ms."
+    lagUI.uHint.Text = "Preset: Strength 20 (OVERDRIVE, above slider max 11) + Crazy Speed 0.00, both ON — stronger than Line + Crazy combined. Fuse: auto-off at FPS < 15 for 3s or ping > 1500 ms."
     lagUI.uHint.Parent = pageGrabs
     lagUI.uStat = Instance.new("TextLabel")
     lagUI.uStat.BackgroundColor3 = Color3.fromRGB(20, 14, 14)
@@ -7908,7 +7913,7 @@ function setGucciEnabled(v)
             lagUI.uPrev.speed = crazyLagSpeed
             lagUI.uPrev.lag = lineLagOn
             lagUI.uPrev.crazy = crazyLagOn
-            lineLagStrength = 11
+            lineLagStrength = 20
             crazyLagSpeed = 0
             lineLagOn = true
             crazyLagOn = true
